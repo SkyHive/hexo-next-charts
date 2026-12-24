@@ -109,10 +109,18 @@ describe('Map performance optimizations', () => {
         expect(html).toContain('attachMapTooltipAndClick');
         expect(html).toContain('clearTimeout(resizeTimer)');
         expect(html).toContain('if (nextTheme === currentTheme) return;');
+        expect(html).toContain('GEO_THEME');
+        expect(html).toContain('processGeoOptions(option, theme)');
 
         const match = html.match(/<script>\n([\s\S]*?)<\/script>/);
         expect(match).not.toBeNull();
         expect(() => new Function(match[1])).not.toThrow();
+    });
+
+    test('BaseTransformer.buildTitle omits invalid CSS inherit color so ECharts theme controls title color', () => {
+        const option = mapTransformer([{ name: 'Shanghai' }], { title: '我的足迹' });
+        expect(option.title.text).toBe('我的足迹');
+        expect(option.title.textStyle.color).toBeUndefined();
     });
 
     test('MapTransformer supports routes, rich point metadata, and region highlight toggle', () => {
