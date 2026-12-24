@@ -6,7 +6,7 @@
 {% echart [type] [data_source] [options] %}
 ```
 
-- **type**: 图表类型（支持 `radar`, `map`, `tree`, `line`, `bar`, `pie`）。
+- **type**: 图表类型（支持 `radar`, `map`, `tree`, `line`, `bar`, `pie`, `calendar`）。
 - **data_source**: 数据路径（对应 Front-matter 里的 key）。
 - **options**: (可选) 键值对参数，如 `title:"标题"` `height:500px` `map:china`。
 
@@ -63,8 +63,10 @@ travels:
    - 示例：`"上海"`, `"张掖"`, `"London"`, `"New York"`
 2. **标准代码**：支持 UN/LOCODE 或 IATA 机场代码。
    - 示例：`"CN SHA"`, `"PVG"`, `"LAX"`
-3. **高级对象**：自定义标签或高亮效果。
-   - 示例：`{ name: "Beijing", label: "首都", effect: true }`
+3. **高级对象**：自定义标签、高亮效果、游记卡片与点击跳转，或显式航线。
+   - 示例：`{ name: "Beijing", label: "首都", date: "2026-05-01", desc: "故宫一日游", url: "/posts/beijing/", effect: true }`
+   - 显式航线：`{ from: "Shanghai", to: "Tokyo" }`
+   - 地图参数：`showRoutes:true`（按顺序串联足迹航线）、`highlightRegions:false`（关闭自动点亮去过的省/国）
 
 ---
 
@@ -168,6 +170,25 @@ expense_breakdown:
 - 甜甜圈图：`radius: ["40%", "70%"]`（默认）
 - 玫瑰图：`roseType:"radius"`
 - 南丁格尔图：`roseType:"area"`
+
+---
+
+### 7. 日历热力图 (Calendar)
+
+**Front-matter:**
+
+```yaml
+activity:
+  - { date: "2026-01-05", value: 2 }
+  - { date: "2026-01-12", value: 5 }
+  - { date: "2026-02-01", value: 3 }
+```
+
+**Markdown:**
+
+```markdown
+{% echart calendar activity title:"年度打卡" year:2026 height:260px %}
+```
 
 ---
 

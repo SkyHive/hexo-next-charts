@@ -3,6 +3,8 @@ const os = require('os');
 const path = require('path');
 const MapProcessor = require('../lib/map_processor');
 const FrontendScriptBuilder = require('../lib/frontend_script_builder');
+const mapTransformer = require('../lib/charts/map');
+const calendarTransformer = require('../lib/charts/calendar');
 
 const mockHexo = {
     log: { info: () => {}, warn: () => {}, error: () => {} },
@@ -102,11 +104,51 @@ describe('Map performance optimizations', () => {
         expect(html).toContain('ensureEChartsLoaded');
         expect(html).toContain('IntersectionObserver');
         expect(html).toContain('loadingMaps');
+        expect(html).toContain('showLoading');
+        expect(html).toContain('findRegionByCoords');
+        expect(html).toContain('attachMapTooltipAndClick');
         expect(html).toContain('clearTimeout(resizeTimer)');
         expect(html).toContain('if (nextTheme === currentTheme) return;');
 
         const match = html.match(/<script>\n([\s\S]*?)<\/script>/);
         expect(match).not.toBeNull();
         expect(() => new Function(match[1])).not.toThrow();
+    });
+
+    test('MapTransformer supports routes, rich point metadata, and region highlight toggle', () => {
+        const option = mapTransformer([
+            { name: 'Shanghai', date: '2026-05-01', desc: '出发', url: '/posts/shanghai/', region: '上海市' },
+            { name: 'Tokyo', date: '2026-05-02', url: 'https://example.com/tokyo' },
+            { from: 'Beijing', to: 'London' }
+        ], { showRoutes: 'true', highlightRegions: 'false' });
+
+        expect(option.geo._highlightRegions).toBe(false);
+        const point = option.series[0].data[0];
+        expect(point.date).toBe('2026-05-01');
+        expect(point.desc).toBe('出发');
+        expect(point.url).toBe('/posts/shanghai/');
+        expect(point._region).toBe('上海市');
+
+        const linesSeries = option.series.find(s => s.type === 'lines');
+        expect(linesSeries).not.toBeNull();
+        expect(linesSeries.data.length).toBe(2);
+        expect(linesSeries.data[0].fromName).toBe('Beijing');
+        expect(linesSeries.data[1].fromName).toBe('Shanghai');
+        expect(linesSeries.data[1].toName).toBe('Tokyo');
+    });
+
+    test('CalendarTransformer handles object, tuple, and map formats', () => {
+        const opt1 = calendarTransformer([
+            { date: '2026-01-01', value: 2 },
+            { date: '2026-06-15', value: 5 }
+        ], { title: '写作打卡' });
+        expect(opt1.calendar.range).toBe('2026');
+        expect(opt1.visualMap.max).toBe(5);
+        expect(opt1.series[0].type).toBe('heatmap');
+        expect(opt1.series[0].data.length).toBe(2);
+
+        const opt2 = calendarTransformer({ '2025-03-01': 3, '2025-03-02': 1 });
+        expect(opt2.calendar.range).toBe('2025');
+        expect(opt2.series[0].data.length).toBe(2);
     });
 });
